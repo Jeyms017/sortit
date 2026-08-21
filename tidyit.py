@@ -3,7 +3,12 @@ import shutil
 
 Downloads_folder = Path.home() / "Downloads"
 
-print(Downloads_folder.exists())
+OTHERS_FOLDER = "Others"
+
+def CheckDownloadsFolder():
+    if not Downloads_folder.exists():
+        print("Downloads folder does not exist.")
+        return
 
 FOLDER_MAP = {
     "Photos":    [".jpg", ".jpeg", ".png", ".gif", ".bmp",
@@ -24,15 +29,28 @@ FOLDER_MAP = {
 }
 
 
-
-for item in Downloads_folder.iterdir():
-    if item.is_file():
-        ext = item.suffix.lower()
-        for folder, extensions in FOLDER_MAP.items():
-            if ext in extensions:
-                target_folder = Downloads_folder / folder
+def organize_downloads(): 
+    for item in Downloads_folder.iterdir():
+        if item.is_file(): 
+            ext = item.suffix.lower()
+            for folder, extensions in FOLDER_MAP.items(): 
+                if ext in extensions:
+                    target_folder = Downloads_folder / folder
+                    target_folder.mkdir(exist_ok=True)
+                    shutil.move(item, target_folder / item.name)
+                    print(f"Moved {item.name} to {target_folder}")
+                    break
+                # Skip files with no matching folder
+                if not ext in extensions:
+                    print(f"Skipping {item.name}, no matching folder found.")
+                    continue
+            # No matching folder found       
+            else:
+                target_folder = Downloads_folder / OTHERS_FOLDER
                 target_folder.mkdir(exist_ok=True)
-                shutil.move(str(item), str(target_folder / item.name))
-                print(f"Moved {item.name} to {target_folder}")
-                break
-            
+                shutil.move(item, target_folder / item.name)
+                print(f"No matching folder for {item.name}, moving to '{OTHERS_FOLDER}'")
+
+if __name__ == "__main__":
+    CheckDownloadsFolder()
+    organize_downloads()            
